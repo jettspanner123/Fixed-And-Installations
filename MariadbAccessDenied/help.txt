@@ -1,0 +1,34 @@
+✅ The correct approach that actually works on macOS Homebrew
+
+Instead of fighting root, create a new admin user and use that. This is the approach Homebrew officially recommends.
+
+Stop MariaDB:
+
+brew services stop mariadb
+
+Start MariaDB without sudo:
+
+mariadbd --skip-networking &
+
+Connect without password using the default socket user:
+
+mariadb -u $(whoami)
+
+On macOS, Homebrew configures your macOS username as a valid MariaDB user by default.
+
+Create a new admin user with a password:
+
+CREATE USER 'admin'@'localhost' IDENTIFIED BY 'jettspanner123';
+GRANT ALL PRIVILEGES ON *.* TO 'admin'@'localhost' WITH GRANT OPTION;
+FLUSH PRIVILEGES;
+EXIT;
+
+Stop the temporary server (kill %1 or close the terminal), then start MariaDB normally:
+
+brew services start mariadb
+
+Log in using the new user:
+
+mariadb -u admin -p
+
+Password: jettspanner123 ✅
